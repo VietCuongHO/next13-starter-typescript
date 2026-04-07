@@ -1,5 +1,10 @@
-import './globals.css'
+'use client'
+// import './globals.css'
 import { Inter } from 'next/font/google'
+import 'bootstrap/dist/css/bootstrap.min.css';
+import Header from '@/components/header';
+import Footer from '@/components/footer';
+import { Container } from 'react-bootstrap';
 
 const inter = Inter({ subsets: ['latin'] })
 
@@ -15,7 +20,12 @@ export default function RootLayout({
 }) {
   return (
     <html lang="en">
-      <body className={inter.className}>{children}</body>
+      <Container className="d-flex flex-column min-vh-100">
+        <Header />
+        {/* <body className={inter.className}>{children}</body> */}
+        {children}
+        <Footer />
+      </Container>
     </html>
   )
 }
