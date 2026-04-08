@@ -34,3 +34,29 @@ export async function addNewBlog(payload: Omit<IBlog, "id">) {
     return err;
   }
 }
+
+export async function getBlogById(id: string) {
+  const url = API_ROUTES.GET_BLOG_BY_ID.replace(":id", `${id}`);
+  try {
+    const res = await fetch(url);
+    return res.json();
+  } catch (err) {
+    return err;
+  }
+}
+
+export async function deleteBlogById(id: string) {
+  const url = API_ROUTES.GET_BLOG_BY_ID.replace(":id", `${id}`);
+  try {
+    const res = await fetch(url, {
+      headers: {
+        Accept: "application/json",
+        "Content-Type": "application/json",
+      },
+      method: "DELETE",
+    });
+    return res.json();
+  } catch (err) {
+    return err;
+  }
+}

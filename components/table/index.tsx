@@ -1,16 +1,46 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { Button } from "react-bootstrap";
 import Table from "react-bootstrap/Table";
 import ModalExample from "../modal";
+import { deleteBlogById, getBlogById } from "@/services";
+import { ACTION_MODE } from "@/constants/common";
+import { toast } from "react-toastify";
+import { useSWRConfig } from "swr";
+import { API_ROUTES } from "@/constants/api";
 interface IProps {
   blogs: IBlog[];
 }
 
 function TableExample(props: IProps) {
   const [showModal, setShowModal] = useState(false);
+  const [title, setTitle] = useState("");
+  const [author, setAuthor] = useState("");
+  const [content, setContent] = useState("");
+
+  let mode = useRef("");
+  const { mutate } = useSWRConfig();
 
   const { blogs } = props;
   if (!blogs) return <>Loading...</>;
+
+  const handleViewItem = async (e: any) => {
+    mode.current = ACTION_MODE.VIEW;
+    const blogId = e.target.value;
+    const res = await getBlogById(blogId);
+    setShowModal(true);
+    setTitle(res?.title);
+    setAuthor(res?.author);
+    setContent(res?.content);
+  };
+  const handleEditItem = () => {};
+
+  const handleDeleteItem = async (e: any) => {
+    const blogId = e.target.value;
+    await deleteBlogById(blogId);
+    mutate(API_ROUTES.BLOG)
+    toast.success(`Xóa blog id = ${blogId} thành công`);
+  };
+
   const mappingTableData = blogs?.map((blogItem: any) => {
     return (
       <tr key={blogItem?.id}>
@@ -18,13 +48,28 @@ function TableExample(props: IProps) {
         <td>{blogItem?.title}</td>
         <td>{blogItem?.author}</td>
         <td>
-          <Button variant="primary" className="mx-3">
+          <Button
+            variant="primary"
+            className="mx-3"
+            onClick={handleViewItem}
+            value={blogItem?.id}
+          >
             View
           </Button>
-          <Button variant="warning" className="mx-3">
+          <Button
+            variant="warning"
+            className="mx-3"
+            onClick={handleEditItem}
+            value={blogItem?.id}
+          >
             Edit
           </Button>
-          <Button variant="danger" className="mx-3">
+          <Button
+            variant="danger"
+            className="mx-3"
+            onClick={handleDeleteItem}
+            value={blogItem?.id}
+          >
             Delete
           </Button>
         </td>
@@ -33,7 +78,7 @@ function TableExample(props: IProps) {
   });
 
   const handleAddNew = () => {
-    setShowModal(true)
+    setShowModal(true);
   };
 
   return (
@@ -58,7 +103,17 @@ function TableExample(props: IProps) {
         </thead>
         <tbody>{mappingTableData}</tbody>
       </Table>
-      <ModalExample show={showModal} setShow={setShowModal} />
+      <ModalExample
+        show={showModal}
+        title={title}
+        author={author}
+        content={content}
+        setShow={setShowModal}
+        setTitle={setTitle}
+        setAuthor={setAuthor}
+        setContent={setContent}
+        mode={mode.current}
+      />
     </>
   );
 }

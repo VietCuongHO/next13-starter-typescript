@@ -1,4 +1,5 @@
 import { API_ROUTES } from "@/constants/api";
+import { ACTION_MODE } from "@/constants/common";
 import { addNewBlog } from "@/services";
 import { Dispatch, SetStateAction, useMemo, useState } from "react";
 import { Form } from "react-bootstrap";
@@ -8,16 +9,31 @@ import { useSWRConfig } from "swr";
 
 interface ModalProps {
   show: boolean;
+  title: string;
+  author: string;
+  content: string;
+  mode: string;
   setShow: Dispatch<SetStateAction<boolean>>;
+  setTitle: Dispatch<SetStateAction<string>>;
+  setAuthor: Dispatch<SetStateAction<string>>;
+  setContent: Dispatch<SetStateAction<string>>;
 }
 
 function ModalExample(props: ModalProps) {
-  const { show, setShow } = props;
-  const [title, setTitle] = useState("");
-  const [author, setAuthor] = useState("");
-  const [content, setContent] = useState("");
+  const {
+    show,
+    title,
+    author,
+    content,
+    mode,
+    setTitle,
+    setAuthor,
+    setContent,
+    setShow,
+  } = props;
   const { mutate } = useSWRConfig();
 
+  console.log(mode)
   const handleResetForm = () => {
     setTitle("");
     setAuthor("");
@@ -59,6 +75,7 @@ function ModalExample(props: ModalProps) {
                 placeholder="name@example.com"
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
+                disabled={mode === ACTION_MODE.VIEW}
               />
             </Form.Group>
             <Form.Group className="mb-3">
@@ -68,6 +85,7 @@ function ModalExample(props: ModalProps) {
                 rows={3}
                 value={author}
                 onChange={(e) => setAuthor(e.target.value)}
+                disabled={mode === ACTION_MODE.VIEW}
               />
             </Form.Group>
             <Form.Group className="mb-3">
@@ -77,6 +95,7 @@ function ModalExample(props: ModalProps) {
                 rows={3}
                 value={content}
                 onChange={(e) => setContent(e.target.value)}
+                disabled={mode === ACTION_MODE.VIEW}
               />
             </Form.Group>
           </Form>
