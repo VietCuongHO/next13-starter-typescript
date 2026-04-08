@@ -32,9 +32,15 @@ function TableExample(props: IProps) {
     setAuthor(res?.author);
     setContent(res?.content);
   };
-  const handleEditItem = () => {};
+  const handleEditItem = async(e: any) => {
+    mode.current = ACTION_MODE.EDIT;
+
+    const blogId = e.target.value;
+  };
 
   const handleDeleteItem = async (e: any) => {
+    mode.current = ACTION_MODE.DELETE;
+
     const blogId = e.target.value;
     await deleteBlogById(blogId);
     mutate(API_ROUTES.BLOG)
