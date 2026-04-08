@@ -1,6 +1,6 @@
 import { API_ROUTES } from "@/constants/api";
 import { ACTION_MODE } from "@/constants/common";
-import { addNewBlog } from "@/services";
+import { addNewBlog, updateBlogById } from "@/services";
 import { Dispatch, SetStateAction, useMemo, useState } from "react";
 import { Form } from "react-bootstrap";
 import Button from "react-bootstrap/Button";
@@ -13,6 +13,7 @@ interface ModalProps {
   author: string;
   content: string;
   mode: string;
+  blogId: number;
   setShow: Dispatch<SetStateAction<boolean>>;
   setTitle: Dispatch<SetStateAction<string>>;
   setAuthor: Dispatch<SetStateAction<string>>;
@@ -26,6 +27,7 @@ function ModalExample(props: ModalProps) {
     author,
     content,
     mode,
+    blogId,
     setTitle,
     setAuthor,
     setContent,
@@ -33,7 +35,6 @@ function ModalExample(props: ModalProps) {
   } = props;
   const { mutate } = useSWRConfig();
 
-  console.log(mode)
   const handleResetForm = () => {
     setTitle("");
     setAuthor("");
@@ -52,13 +53,22 @@ function ModalExample(props: ModalProps) {
       author,
       content,
     };
-    const res = await addNewBlog(payload);
+    const res =
+      mode === ACTION_MODE.EDIT
+        ? await updateBlogById(blogId, payload)
+        : await addNewBlog(payload);
     if (res) mutate(API_ROUTES.BLOG);
   };
 
   const isDisableSaveBtn = useMemo(() => {
     return !title || !author || !content;
   }, [author, content, title]);
+
+  const isShowBottomGroupBtn = useMemo(() => {
+    return mode === ACTION_MODE.EDIT || mode === ACTION_MODE.ADD;
+  }, [mode]);
+
+  console.log(isShowBottomGroupBtn, mode);
 
   return (
     <>
@@ -101,16 +111,20 @@ function ModalExample(props: ModalProps) {
           </Form>
         </Modal.Body>
         <Modal.Footer>
-          <Button variant="secondary" onClick={handleClose}>
-            Close
-          </Button>
-          <Button
-            variant="primary"
-            onClick={handleSaveChange}
-            disabled={isDisableSaveBtn}
-          >
-            Save Changes
-          </Button>
+          {isShowBottomGroupBtn && (
+            <>
+              <Button variant="secondary" onClick={handleClose}>
+                Close
+              </Button>
+              <Button
+                variant="primary"
+                onClick={handleSaveChange}
+                disabled={isDisableSaveBtn}
+              >
+                Save Changes
+              </Button>
+            </>
+          )}
         </Modal.Footer>
       </Modal>
     </>

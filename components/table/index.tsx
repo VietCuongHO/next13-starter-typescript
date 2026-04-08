@@ -18,24 +18,34 @@ function TableExample(props: IProps) {
   const [content, setContent] = useState("");
 
   let mode = useRef("");
+  let currentBlogId = useRef(0);
   const { mutate } = useSWRConfig();
 
   const { blogs } = props;
   if (!blogs) return <>Loading...</>;
+
+  const setViewBlogData = (response: Omit<IBlog, "id">) => {
+    setTitle(response?.title);
+    setAuthor(response?.author);
+    setContent(response?.content);
+  };
 
   const handleViewItem = async (e: any) => {
     mode.current = ACTION_MODE.VIEW;
     const blogId = e.target.value;
     const res = await getBlogById(blogId);
     setShowModal(true);
-    setTitle(res?.title);
-    setAuthor(res?.author);
-    setContent(res?.content);
+    setViewBlogData(res);
   };
-  const handleEditItem = async(e: any) => {
+  const handleEditItem = async (e: any) => {
     mode.current = ACTION_MODE.EDIT;
 
     const blogId = e.target.value;
+    const res = await getBlogById(blogId);
+    currentBlogId.current = blogId;
+
+    setShowModal(true);
+    setViewBlogData(res);
   };
 
   const handleDeleteItem = async (e: any) => {
@@ -43,7 +53,7 @@ function TableExample(props: IProps) {
 
     const blogId = e.target.value;
     await deleteBlogById(blogId);
-    mutate(API_ROUTES.BLOG)
+    mutate(API_ROUTES.BLOG);
     toast.success(`Xóa blog id = ${blogId} thành công`);
   };
 
@@ -84,6 +94,7 @@ function TableExample(props: IProps) {
   });
 
   const handleAddNew = () => {
+    mode.current = ACTION_MODE.ADD;
     setShowModal(true);
   };
 
@@ -119,6 +130,7 @@ function TableExample(props: IProps) {
         setAuthor={setAuthor}
         setContent={setContent}
         mode={mode.current}
+        blogId={currentBlogId.current}
       />
     </>
   );

@@ -60,3 +60,20 @@ export async function deleteBlogById(id: string) {
     return err;
   }
 }
+
+export async function updateBlogById(id: number, payload: Omit<IBlog, "id">) {
+  const url = API_ROUTES.GET_BLOG_BY_ID.replace(":id", `${id}`);
+  try {
+    const res = await fetch(url, {
+      headers: {
+        Accept: "application/json",
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify(payload),
+      method: "PUT",
+    });
+    return res.json();
+  } catch (err) {
+    return err;
+  }
+}

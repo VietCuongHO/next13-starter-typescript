@@ -1,5 +1,6 @@
 export const ACTION_MODE = {
     VIEW: 'VIEW',
     EDIT: 'EDIT',
-    DELETE: 'DELETE'
+    DELETE: 'DELETE',
+    ADD: 'ADD'
 }
