@@ -1,36 +1,65 @@
-import Table from 'react-bootstrap/Table';
+import { useState } from "react";
+import { Button } from "react-bootstrap";
+import Table from "react-bootstrap/Table";
+import ModalExample from "../modal";
+interface IProps {
+  blogs: IBlog[];
+}
 
-function TableExample() {
+function TableExample(props: IProps) {
+  const [showModal, setShowModal] = useState(false);
+
+  const { blogs } = props;
+  if (!blogs) return <>Loading...</>;
+  const mappingTableData = blogs?.map((blogItem: any) => {
+    return (
+      <tr key={blogItem?.id}>
+        <td>{blogItem?.id}</td>
+        <td>{blogItem?.title}</td>
+        <td>{blogItem?.author}</td>
+        <td>
+          <Button variant="primary" className="mx-3">
+            View
+          </Button>
+          <Button variant="warning" className="mx-3">
+            Edit
+          </Button>
+          <Button variant="danger" className="mx-3">
+            Delete
+          </Button>
+        </td>
+      </tr>
+    );
+  });
+
+  const handleAddNew = () => {
+    setShowModal(true)
+  };
+
   return (
-    <Table striped bordered hover>
-      <thead>
-        <tr>
-          <th>#</th>
-          <th>First Name</th>
-          <th>Last Name</th>
-          <th>Username</th>
-        </tr>
-      </thead>
-      <tbody>
-        <tr>
-          <td>1</td>
-          <td>Mark</td>
-          <td>Otto</td>
-          <td>@mdo</td>
-        </tr>
-        <tr>
-          <td>2</td>
-          <td>Jacob</td>
-          <td>Thornton</td>
-          <td>@fat</td>
-        </tr>
-        <tr>
-          <td>3</td>
-          <td colSpan={2}>Larry the Bird</td>
-          <td>@twitter</td>
-        </tr>
-      </tbody>
-    </Table>
+    <>
+      <div
+        className="mb-3"
+        style={{ display: "flex", justifyContent: "space-between" }}
+      >
+        <h3>Table blogs</h3>
+        <Button variant="second" onClick={handleAddNew}>
+          Add new
+        </Button>
+      </div>
+      <Table bordered hover size="sm">
+        <thead>
+          <tr>
+            <th>No</th>
+            <th>Title</th>
+            <th>Author</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody>{mappingTableData}</tbody>
+      </Table>
+      <ModalExample show={showModal} setShow={setShowModal} />
+    </>
   );
 }
 

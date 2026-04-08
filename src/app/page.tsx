@@ -1,31 +1,31 @@
 "use client";
 import TableExample from "@/components/table";
+import { API_ROUTES } from "@/constants/api";
 import { fetchBlogData } from "@/services";
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import useSWR from "swr";
 
 export default function Home() {
-  const [blogsData, setBlogsData] = useState({});
+  const configSWR = {
+    revalidateIfStale: false,
+    revalidateOnFocus: false,
+    revalidateOnReconnect: false,
+  };
+  const {
+    data: blogs,
+    error,
+    isLoading,
+  } = useSWR(API_ROUTES.BLOG, fetchBlogData, configSWR);
 
-  useEffect(() => {
-    (async () => {
-      const blogData = await fetchBlogData();
-      console.log(blogData, "1");
-
-      setBlogsData(blogData);
-    })();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-
-  console.log("2");
   return (
     <>
-      <ul>
+      {/* <ul>
         <Link href="/facebook">Facebook</Link>
         <Link href="/instagram">Instagram</Link>
         <Link href="/whatsapp">Whatsapp</Link>
-        <TableExample />
-      </ul>
+      </ul> */}
+      <TableExample blogs={blogs} />
     </>
   );
 }
